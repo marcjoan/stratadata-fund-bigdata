@@ -86,3 +86,27 @@ Antes de cerrar definitivamente la calidad de datos todavía se debe:
 
 Estas comprobaciones se añadirán antes de definir las transformaciones finales
 del pipeline.
+
+## 7.1 Comprobaciones adicionales
+
+Los registros de `BEHAVIOURAL.csv` abarcan desde el 8 de diciembre
+de 2013 hasta el 31 de diciembre de 2021. No se encontraron fechas
+nulas ni combinaciones repetidas de `CONTRACT_ID` y `DATE`.
+
+La variable objetivo `NON_COMPLIANT_CONTRACT` está desbalanceada:
+149.741 clientes pertenecen a la clase 0, un 91,88 %, mientras que
+13.236 pertenecen a la clase 1, un 8,12 %. Este desbalance deberá
+tenerse en cuenta al seleccionar las métricas y validar los modelos
+de Machine Learning.
+
+Los rangos revisados no muestran valores negativos. La edad está
+comprendida entre 20,52 y 69,08 años, los ingresos entre 307,80 y
+1.404.000, el importe del producto entre 540 y 48.486,20 y la cuota
+entre 19,39 y 2.898,15.
+
+Las columnas de `CLIENTS.csv` coinciden con las documentadas. En
+`BEHAVIOURAL.csv` se ha detectado una diferencia de nomenclatura:
+el CSV contiene `CREDICT_CARD_BALANCE`, mientras que el diccionario
+documenta `CREDIT_CARD_BALANCE`. Se mantendrá el nombre original
+hasta que el equipo decida cómo tratar esta incidencia en el ETL.
+
