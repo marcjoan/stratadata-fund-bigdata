@@ -24,6 +24,7 @@ COPY requirements.txt ./
 RUN python -m pip install --upgrade pip \
     && python -m pip install -r requirements.txt
 
+ # Menos lo indicado en .dockerignore, que no se copia al contenedor.
 COPY . .
 
 EXPOSE 8888 4040
