@@ -11,7 +11,14 @@ from pyspark.sql import DataFrame, SparkSession
 
 
 # Ruta por defecto de los archivos entregados por la asignatura.
-RAW_DATA_DIR = Path("data/raw")
+#RAW_DATA_DIR = Path("data/raw")
+
+# Obtenemos la raíz del proyecto a partir de la ubicación de este archivo.
+# ingestion.py está en /workspace/src, por eso parents[1] es /workspace.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+# Utilizamos una ruta absoluta para que funcione desde scripts y notebooks.
+RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 
 CLIENTS_FILE = "CLIENTS.csv"
 BEHAVIOURAL_FILE = "BEHAVIOURAL.csv"
@@ -47,14 +54,15 @@ def validate_input_files(data_dir: Path = RAW_DATA_DIR) -> dict[str, Path]:
 
 def _read_csv(spark: SparkSession, path: Path) -> DataFrame:
     """Lee un CSV con las opciones comunes de los archivos de FinPlus."""
+    absolute_path = path.resolve()
+
     return (
         spark.read.option("header", True)
         .option("inferSchema", True)
         .option("delimiter", ",")
         .option("encoding", "UTF-8")
-        .csv(str(path))
+        .csv(str(absolute_path))
     )
-
 
 def read_clients(spark: SparkSession, data_dir: Path = RAW_DATA_DIR) -> DataFrame:
     """Lee CLIENTS.csv como un DataFrame de PySpark."""
