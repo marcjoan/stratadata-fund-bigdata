@@ -1,1 +1,18 @@
-COPY . .
+.git
+.gitignore
+
+.venv
+.env
+
+__pycache__
+*.pyc
+.pytest_cache
+.ipynb_checkpoints
+
+.DS_Store
+*.log
+
+data/raw/*
+data/processed/*
+
+reports/*
