@@ -1,0 +1,9 @@
+pyspark
+pandas
+numpy
+pyarrow
+openpyxl
+jupyterlab
+matplotlib
+seaborn
+scikit-learn
