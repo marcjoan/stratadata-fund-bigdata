@@ -3,6 +3,8 @@
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
+import pandas as pd
+
 
 def missing_required_columns(
     dataframe: DataFrame,
@@ -117,4 +119,173 @@ def client_coverage(
         "clients_with_behaviour": behavioural_ids.count(),
         "clients_without_behaviour": clients_without_behaviour,
         "behaviour_clients_without_master": behaviour_without_client,
+    }
+
+def duplicate_key_summary(
+    dataframe: DataFrame,
+    key_columns: list[str],
+) -> dict[str, int]:
+    """Comprueba repeticiones de una clave formada por varias columnas."""
+    missing = [
+        column for column in key_columns
+        if column not in dataframe.columns
+    ]
+
+    if missing:
+        raise ValueError(f"Faltan columnas para formar la clave: {missing}")
+
+    grouped = (
+        dataframe.groupBy(*key_columns)
+        .count()
+        .filter(F.col("count") > 1)
+    )
+
+    result = grouped.agg(
+        F.count("*").alias("duplicated_combinations"),
+        F.sum(F.col("count") - 1).alias("extra_rows"),
+    ).first()
+
+    return {
+        "duplicated_combinations": result["duplicated_combinations"] or 0,
+        "extra_rows": result["extra_rows"] or 0,
+    }
+
+
+def date_range_summary(
+    dataframe: DataFrame,
+    date_column: str,
+) -> dict:
+    """Devuelve las fechas mínima y máxima de una columna."""
+    if date_column not in dataframe.columns:
+        raise ValueError(f"La columna {date_column} no existe")
+
+    result = dataframe.agg(
+        F.min(date_column).alias("minimum_date"),
+        F.max(date_column).alias("maximum_date"),
+        F.sum(
+            F.col(date_column).isNull().cast("integer")
+        ).alias("null_dates"),
+    ).first()
+
+    return {
+        "minimum_date": result["minimum_date"],
+        "maximum_date": result["maximum_date"],
+        "null_dates": result["null_dates"],
+    }
+
+
+def value_distribution(
+    dataframe: DataFrame,
+    column: str,
+) -> DataFrame:
+    """Calcula la frecuencia y porcentaje de los valores de una columna."""
+    if column not in dataframe.columns:
+        raise ValueError(f"La columna {column} no existe")
+
+    total_rows = dataframe.count()
+
+    return (
+        dataframe.groupBy(column)
+        .count()
+        .withColumn(
+            "percentage",
+            F.round(
+                F.col("count") * 100 / F.lit(total_rows),
+                2,
+            ),
+        )
+        .orderBy(F.desc("count"))
+    )
+
+
+def numeric_range_summary(
+    dataframe: DataFrame,
+    columns: list[str],
+) -> dict:
+    """Obtiene el mínimo y máximo de varias columnas numéricas."""
+    missing = [
+        column for column in columns
+        if column not in dataframe.columns
+    ]
+
+    if missing:
+        raise ValueError(f"Faltan columnas numéricas: {missing}")
+
+    expressions = []
+
+    for column in columns:
+        expressions.append(
+            F.min(column).alias(f"{column}_minimum")
+        )
+        expressions.append(
+            F.max(column).alias(f"{column}_maximum")
+        )
+
+    result = dataframe.agg(*expressions).first().asDict()
+
+    return {
+        column: {
+            "minimum": result[f"{column}_minimum"],
+            "maximum": result[f"{column}_maximum"],
+        }
+        for column in columns
+    }
+
+
+def compare_columns_with_dictionary(
+    dataframe: DataFrame,
+    dictionary: pd.DataFrame,
+    table_name: str,
+) -> dict[str, list[str]]:
+    """Compara las columnas reales con los campos del diccionario."""
+    required_dictionary_columns = {"Table", "Field"}
+
+    if not required_dictionary_columns.issubset(dictionary.columns):
+        raise ValueError(
+            "El diccionario debe contener las columnas Table y Field"
+        )
+
+    table_rows = dictionary[
+        dictionary["Table"]
+        .astype(str)
+        .str.strip()
+        .str.upper()
+        == table_name.upper()
+    ]
+
+    documented_fields = set(
+        table_rows["Field"]
+        .dropna()
+        .astype(str)
+        .str.strip()
+    )
+
+    actual_columns = set(dataframe.columns)
+
+    # Algunos campos del diccionario representan varias columnas,
+    # como LOAN_ANNUITY_PAYMENT_MIN, MAX y SUM.
+    def column_is_documented(column: str) -> bool:
+        return any(
+            column == field or column.startswith(f"{field}_")
+            for field in documented_fields
+        )
+
+    undocumented_columns = sorted(
+        column
+        for column in actual_columns
+        if not column_is_documented(column)
+    )
+
+    missing_documented_fields = sorted(
+        field
+        for field in documented_fields
+        if not any(
+            column == field or column.startswith(f"{field}_")
+            for column in actual_columns
+        )
+    )
+
+    return {
+        "undocumented_columns": undocumented_columns,
+        "missing_documented_fields": missing_documented_fields,
     }
