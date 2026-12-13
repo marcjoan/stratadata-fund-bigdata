@@ -1,7 +1,12 @@
 .venv/
 .env
+
 __pycache__/
+*.py[cod]
+
+.pytest_cache/
 .ipynb_checkpoints/
+
 .DS_Store
 *.log
 
@@ -10,4 +15,6 @@ data/processed/*
 
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-.pytest_cache/
+
+reports/*
+!reports/.gitkeep
