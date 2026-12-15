@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql.types import StructType
 
 
 # Ruta por defecto de los archivos entregados por la asignatura.
@@ -52,29 +53,56 @@ def validate_input_files(data_dir: Path = RAW_DATA_DIR) -> dict[str, Path]:
     return expected_files
 
 
-def _read_csv(spark: SparkSession, path: Path) -> DataFrame:
-    """Lee un CSV con las opciones comunes de los archivos de FinPlus."""
+def _read_csv(
+    spark: SparkSession,
+    path: Path,
+    schema: StructType | None = None,
+) -> DataFrame:
+    """Lee un CSV con las opciones comunes de los archivos de FinPlus.
+
+    Sin esquema, Spark infiere los tipos (útil para explorar).
+    Con esquema, se aplican los tipos de src/schemas.py y además:
+    - enforceSchema=False obliga a que la cabecera del CSV coincida con
+      los nombres del esquema.
+    - mode=FAILFAST detiene la lectura si un valor no encaja con su tipo.
+    """
     absolute_path = path.resolve()
 
-    return (
+    reader = (
         spark.read.option("header", True)
-        .option("inferSchema", True)
         .option("delimiter", ",")
         .option("encoding", "UTF-8")
-        .csv(str(absolute_path))
     )
 
-def read_clients(spark: SparkSession, data_dir: Path = RAW_DATA_DIR) -> DataFrame:
+    if schema is None:
+        reader = reader.option("inferSchema", True)
+    else:
+        reader = (
+            reader.schema(schema)
+            .option("enforceSchema", False)
+            .option("mode", "FAILFAST")
+            .option("dateFormat", "yyyy-MM-dd")
+        )
+
+    return reader.csv(str(absolute_path))
+
+
+def read_clients(
+    spark: SparkSession,
+    data_dir: Path = RAW_DATA_DIR,
+    schema: StructType | None = None,
+) -> DataFrame:
     """Lee CLIENTS.csv como un DataFrame de PySpark."""
-    return _read_csv(spark, data_dir / CLIENTS_FILE)
+    return _read_csv(spark, data_dir / CLIENTS_FILE, schema)
 
 
 def read_behavioural(
     spark: SparkSession,
     data_dir: Path = RAW_DATA_DIR,
+    schema: StructType | None = None,
 ) -> DataFrame:
     """Lee BEHAVIOURAL.csv como un DataFrame de PySpark."""
-    return _read_csv(spark, data_dir / BEHAVIOURAL_FILE)
+    return _read_csv(spark, data_dir / BEHAVIOURAL_FILE, schema)
 
 
 def read_data_dictionary(data_dir: Path = RAW_DATA_DIR) -> pd.DataFrame:
@@ -84,3 +112,4 @@ def read_data_dictionary(data_dir: Path = RAW_DATA_DIR) -> pd.DataFrame:
     pandas resulta más sencillo que añadir una dependencia extra para Spark.
     """
     return pd.read_excel(data_dir / DICTIONARY_FILE)
+
