@@ -116,15 +116,79 @@ docker compose down
 
 El dataset analítico conserva a los clientes sin historial mediante una unión izquierda y añade la variable **HAS_BEHAVIOUR** para distinguir la disponibilidad de información.
 
-## Dashboard
+## Dashboard interactivo
 
-El dashboard se genera desde los Parquet procesados y exporta únicamente resultados agregados. No incorpora identificadores ni datos crudos.
+El dashboard es una aplicación HTML interactiva y autocontenida. No utiliza Streamlit ni necesita mantener Docker ejecutándose después de generar el archivo. Los filtros, pestañas, gráficos y comparaciones funcionan mediante JavaScript dentro del navegador.
+
+### Opción rápida: abrir el dashboard ya generado
+
+El repositorio incluye el archivo **dashboard/FinPlus.html**. Desde la raíz del proyecto puede abrirse directamente:
+
+**macOS:**
+
+~~~bash
+open dashboard/FinPlus.html
+~~~
+
+**Windows:**
+
+~~~powershell
+start dashboard/FinPlus.html
+~~~
+
+**Linux:**
+
+~~~bash
+xdg-open dashboard/FinPlus.html
+~~~
+
+También se puede abrir desde el explorador de archivos entrando en **dashboard/** y haciendo doble clic en **FinPlus.html**.
+
+### Opción recomendada: abrirlo mediante un servidor local
+
+Si el navegador bloquea alguna función al abrir el archivo directamente, iniciar un servidor web local desde la raíz del repositorio:
+
+~~~bash
+python3 -m http.server 8765 --directory dashboard
+~~~
+
+Mientras esa terminal permanezca abierta, acceder desde el navegador a:
+
+**http://localhost:8765/FinPlus.html**
+
+Para detener el servidor, volver a la terminal y pulsar **Ctrl + C**.
+
+### Regenerar el dashboard con los datos procesados
+
+Cuando cambien los datos, el ETL, las métricas del modelo o la plantilla HTML, es necesario generar de nuevo el archivo:
 
 ~~~bash
 docker compose run --rm finplus python dashboard/generar.py
 ~~~
 
-Después se puede abrir **dashboard/FinPlus.html** en cualquier navegador. El generador comprueba que los totales coinciden con el EDA antes de guardar el HTML.
+Al finalizar debe aparecer la ruta **/workspace/dashboard/FinPlus.html** y el mensaje **Comparación con EDA por producto: coincide**. Después hay que recargar la página del navegador.
+
+Si todavía no existen los Parquet de **data/processed/**, ejecutar primero el pipeline:
+
+~~~bash
+docker compose run --rm finplus python scripts/run_pipeline.py
+docker compose run --rm finplus python dashboard/generar.py
+~~~
+
+El dashboard exporta únicamente resultados agregados: no incorpora identificadores, datos crudos ni los archivos Parquet. El generador también comprueba que los totales principales coinciden con el EDA antes de guardar el HTML.
+
+### Controles disponibles
+
+- **Resumen:** visión general de clientes, productos, incumplimiento y cobertura del historial.
+- **Comparar:** comparación de productos o segmentos en porcentajes y recuentos.
+- **Perfil:** análisis por edad, ingresos, vivienda, productos y solicitudes.
+- **Actividad:** evolución temporal, saldos, pagos, disposiciones y utilización.
+- **Incumplimiento:** tasas descriptivas por producto y tramos de importe.
+- **Modelo:** métricas de validación y prueba del experimento de Machine Learning.
+- **Filtros globales:** edad, vivienda y producto.
+- **Exportar PDF:** prepara las vistas del dashboard para impresión desde el navegador.
+
+Para una explicación detallada de cada vista, consultar [Funcionamiento del dashboard](dashboard/README.md).
 
 ## Estructura del repositorio
 
