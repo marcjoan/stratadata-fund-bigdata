@@ -1,0 +1,38 @@
+{
+  "sklearn": "1.6.1",
+  "n": 162977,
+  "positivos": 13236,
+  "referencia": "Referencia de prevalencia",
+  "seleccionado": "Gradient boosting",
+  "n_val": 32596,
+  "n_test": 32596,
+  "validacion": {
+    "Referencia de prevalencia": 0.08120628297950669,
+    "Regresión logística": 0.08806830474603786,
+    "Gradient boosting": 0.12775467567615606
+  },
+  "prueba": {
+    "Referencia de prevalencia": {
+      "ap": 0.08120628297950669,
+      "umbral": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tn": 29949,
+      "fp": 0,
+      "fn": 2647,
+      "tp": 0
+    },
+    "Gradient boosting": {
+      "ap": 0.1274353006350419,
+      "umbral": 0.5322108493399629,
+      "precision": 0.12635869565217392,
+      "recall": 0.42160936909709107,
+      "f1": 0.19444202456659987,
+      "tn": 22233,
+      "fp": 7716,
+      "fn": 1531,
+      "tp": 1116
+    }
+  }
+}

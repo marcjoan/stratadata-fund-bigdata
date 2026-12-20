@@ -1,0 +1,399 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinPlus · Análisis de clientes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#142340;font:15px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}main,.wrap{max-width:1390px;margin:auto;padding:0 4%}
+header{background:#101f3e;color:white}.wrap,.line,nav,.switch,.key,.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wrap,.line,.foot{justify-content:space-between}.wrap{min-height:74px}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:10px}.logo i{background:#6be0c3;width:28px;height:28px;clip-path:polygon(0 39%,39% 39%,39% 0,61% 0,61% 39%,100% 39%,100% 61%,61% 61%,61% 100%,39% 100%,39% 61%,0 61%);transform:rotate(12deg)}
+button,select{cursor:pointer;font:inherit;color:inherit;border:0;border-radius:8px;padding:10px 16px;background:none;font-weight:600}nav button{color:#c4cfe4}nav button[aria-pressed=true],nav button:hover{background:#293c61;color:white}header .print{border:1px solid #536281;font-size:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,2.6vw,36px);letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.4px;margin-bottom:3px}small,.hint,footer{font-size:14px;color:#51627b}.intro{margin:27px 0 21px}.over{font-size:11px;font-weight:bold;color:#475bc2;letter-spacing:1.6px;margin-bottom:5px}
+.switch{background:white;border:1px solid #dee4ee;padding:4px;border-radius:12px;gap:3px}.switch button{font-size:14px}.switch button[aria-pressed=true]{background:#354ee4;color:white}.switch button:hover{box-shadow:inset 0 0 0 1px #8094db}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+article,details{background:white;border-radius:18px;border:1px solid #e1e6f0;padding:22px;box-shadow:0 3px 6px #19387204;overflow-wrap:anywhere}
+.kpi{padding:18px 20px}.kpi .key{font-size:15px;font-weight:600;gap:10px}.ico{display:grid;place-items:center;width:34px;height:34px;color:var(--ink);background:var(--bg);border-radius:11px}
+.num{font-size:clamp(30px,2.7vw,39px);line-height:1.2;font-weight:700;letter-spacing:-1.4px;margin:10px 0 3px}
+.plot{display:flex;flex-direction:column}.graph{flex:1;display:grid;align-content:center;justify-items:center;margin:15px 0;min-height:202px}.graph svg{width:100%;height:auto;max-height:232px;overflow:visible}.chartfoot{border-top:1px solid #e6ebf3;padding-top:14px;min-height:60px;font-size:14px;color:#455777}
+.dot{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px}.foot{gap:4px}.foot+.foot{margin-top:7px}.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:min(100%,201px)}.waffle i{aspect-ratio:1;border-radius:4px;background:#e6ebf3}
+aside{padding:17px 22px;background:#12274b;color:#f2f6ff;display:flex;align-items:center;gap:20px;border-radius:15px;line-height:1.55}aside b{color:#78e6cd;white-space:nowrap}footer{margin:18px 0 24px;font-size:12px}summary{cursor:pointer;font-weight:bold}details{margin-top:16px;padding:14px 20px}details p{margin:10px 0}section[hidden]{display:none}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:13px;border-bottom:1px solid #e0e6f0}th{font-size:13px;color:#475674;background:#f6f8fc}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto;margin-top:12px}.block{margin-bottom:18px}select{background:white;border:1px solid #cbd4e4;font-size:14px}.large{font-weight:bold;font-size:26px}
+@media screen and (max-width:1000px){.grid:not(.four){grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}.wrap{padding-block:14px}nav{order:3;flex-basis:100%;gap:2px}nav button,.switch button{font-size:13px;padding:9px}aside{align-items:flex-start;flex-direction:column;gap:4px}.intro{margin-top:20px}.graph svg{max-width:450px}}
+@media screen and (max-width:600px){.grid{gap:10px}.kpi{padding:13px}.kpi .key{display:grid;font-size:13px;gap:7px}.num{font-size:26px}small{font-size:12px}.switch{gap:0}.switch button{font-size:12px;padding:9px 7px}article{padding:17px}}
+@media print{@page{size:A4 landscape;margin:7mm}body{zoom:.78;-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,.print,details,.switch,select,label{display:none}section[hidden],section{display:block;break-after:page}section:last-of-type{break-after:auto}.intro{margin:18px 0}.graph{min-height:180px}.wrap{min-height:55px}article{break-inside:avoid}}
+.kpi{position:relative;text-align:left;background:white;color:#142340;font-weight:400;border:1px solid #dfe5f1;border-radius:16px;box-shadow:0 2px 6px #19387205}
+.kpi[aria-pressed=true]{border-color:#415bee;box-shadow:inset 0 0 0 1px #415bee;background:#f8faff}.kpi:hover{border-color:#657be7;transform:translateY(-2px)}.kpi:after{content:'↗';position:absolute;right:14px;top:14px;color:#6b7a99}.kpi[aria-pressed=true]:after{content:'✓';color:#3454d9}
+.tools{margin:-3px 0 12px}.tools button,#csv,#swap{color:#2c46c5;background:#e6ebff;font-size:14px;padding:8px 13px}.toolbar{margin-bottom:20px}.toolbar select{margin-left:6px}.toolbar button:hover,.tools button:hover{background:#d6dfff}
+#tip{position:fixed;z-index:10;pointer-events:none;background:#102040;color:white;max-width:min(310px,90vw);border-radius:11px;padding:12px 16px;white-space:pre-line;font-size:14px;box-shadow:0 6px 25px #0e234230;line-height:1.55}
+[data-hit]{cursor:pointer;transition:opacity .15s,filter .15s}[data-hit]:hover{filter:brightness(.91)}.plot .foot[data-hit]:hover{background:#edf1fb}.plot .foot{padding:2px 4px;border-radius:5px}
+.graph{min-height:180px;margin:9px 0}.graph svg{max-height:210px}.waffle{width:min(100%,184px)}.plot{padding:19px}.chartfoot{padding-top:10px}.graph text{pointer-events:none}
+.detail{grid-template-columns:1.6fr 1fr}.delta{font-size:clamp(23px,2.1vw,30px);margin:10px 0 6px;font-weight:bold;letter-spacing:-.7px}.rank{display:block;width:100%;text-align:left;padding:9px 0;font-weight:400}.track{background:#edf1f8;border-radius:6px;height:20px;margin-top:7px}.track div{height:100%;border-radius:6px;transition:width .25s}.rank:hover .track{background:#e2e8f4}.rank .line{gap:4px}
+#readout{background:#14294d;color:white}#readout .over{color:#88e6d3}#readout p{margin:13px 0;line-height:1.55}#readout small{color:#ced9ee}#readout button{color:#15284a;background:white;padding:8px 12px;font-size:14px}
+#phase{width:fit-content;margin-bottom:16px}#ml .plot.picked{border-color:#5066db}#ml .plot{cursor:pointer}#ml .plot:hover{box-shadow:0 0 0 1px #4560dc}.underline{display:inline-block;width:25px;border-top:2px dashed #162b52;vertical-align:middle;margin-right:5px}
+@media screen and (max-width:650px){.toolbar .line{display:grid;grid-template-columns:1fr auto 1fr;width:100%;gap:5px}.toolbar select{width:100%;margin:4px 0;padding:8px 4px}.toolbar #swap{align-self:end}.tools{margin:10px 0}.kpi{padding:12px}.kpi:after{right:7px}.delta{font-size:21px}.kpi small{display:block}.toolbar label{min-width:0}.kpi .key{font-size:12px}.grid.detail{grid-template-columns:1fr}.line.tools small{font-size:14px}.graph{min-height:0}}
+@media print{body{zoom:.72}.tools,#tip,#csv,#swap,#readout button,.kpi:after{display:none!important}.toolbar label,.toolbar select,.switch button[aria-pressed=true],.switch{display:inline-block}.switch button[aria-pressed=false]{display:none}.kpi{break-inside:avoid}.detail{grid-template-columns:1.6fr 1fr}}
+
+nav{gap:3px}nav button{padding:10px 12px;font-size:14px}.fact{padding:18px}.fact .large{margin:8px 0 3px}.fact b{color:#4b6079}.line.item{gap:6px;flex-wrap:nowrap}.item{margin:15px 0;display:grid;grid-template-columns:125px 1fr 85px;align-items:center;text-align:left;width:100%;padding:5px 0;font-size:14px;color:#405575}.item .track{margin:0;height:19px}.item strong{text-align:right}.item:hover,.item[aria-pressed=true]{color:#284aca;background:#eff3ff}.subline{font-size:13px;color:#526781;margin-top:12px}.facts{padding:20px;background:#152b51;color:white}.facts .large{font-size:32px}.facts p{margin:12px 0}.facts small{color:#d5e0f3}.facts button{margin-top:16px;background:white;color:#1b3159}.point{padding:10px 0;cursor:pointer}.point .line{margin-bottom:6px}.point:hover{background:#e8efff}.refline{height:5px;background:#e4e9f4;position:relative;margin:12px 8px}.refline i{position:absolute;height:15px;width:15px;border-radius:50%;top:-5px;transform:translateX(-50%);background:#3854eb}.refline span{position:absolute;top:-7px;height:20px;border-left:2px dashed #1e3456}.point[aria-pressed=true] i{background:#008b75}.point[aria-pressed=true]{color:#007361}
+@media screen and (max-width:1160px){nav{order:3;flex-basis:100%}.wrap{padding-block:12px}}
+@media screen and (max-width:650px){nav button{font-size:12px;padding:8px 7px}.item{grid-template-columns:100px 1fr 66px;font-size:12px}.fact .large{font-size:20px}.fact{padding:12px}.fact b{font-size:13px}.facts .large{font-size:25px}}
+@media print{.facts button{display:none}.item{margin:10px 0}.fact{padding:12px}}
+
+#scope{padding:10px 15px;background:#e6ecf8;border-radius:12px;margin:17px 0;font-size:14px}#scope select{padding:7px;margin-left:5px}#scope[hidden]{display:none}#clear{color:#344aba;background:white;padding:7px 12px}#subview{width:fit-content;margin-bottom:16px}.wheel{display:grid;grid-template-columns:42% 1fr;align-items:center;margin:15px 0}.wheel svg{max-height:210px;width:100%}.legend{width:100%;padding:10px 6px;font-weight:400}.legend[aria-pressed=true],.legend:hover{background:#eef3ff}.criteria{font-weight:bold}.intro{margin:18px 0}.kpi{padding:14px 16px}
+@media screen and (max-width:750px){.wheel{grid-template-columns:1fr}#scope{font-size:12px}#scope select{font-size:12px}.kpi{padding:11px}#subview button{font-size:11px;padding:8px 6px}#scope label{width:100%;display:flex;align-items:center;justify-content:space-between}#scope .line{width:100%}}
+@media print{#scope,#subview{display:none!important}.wheel{grid-template-columns:42% 1fr}#loanContent[hidden],#view3[hidden]{display:block!important}#loanContent{break-before:page}#loanContent:before{content:"Perfil · Productos y solicitudes";display:block;font-size:26px;font-weight:bold;margin:20px 0}#view3:after{content:attr(data-caption);display:block;margin:16px 0;font-size:13px}}
+#actTabs{width:fit-content;margin-bottom:16px}#period{margin:12px 0}#period button{background:#e2e8ff;color:#2d47bb;font-size:13px}#timePanel{margin-bottom:14px}#cursorMonth{font-size:21px;color:#2948d6}#timeSlider{width:100%;accent-color:#3454d9}#monthNumbers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 16px}#monthNumbers div{padding:10px;background:#f3f6fb;border-radius:10px}#monthNumbers b{display:block;font-size:21px}.trend svg{width:100%;cursor:crosshair;touch-action:pan-y}.trend{margin-bottom:9px}#timePanel h2{font-size:16px}
+@media screen and (max-width:720px){#monthNumbers{grid-template-columns:1fr 1fr}#monthNumbers b{font-size:16px}#actTabs button{font-size:11px;padding:8px}#period select{padding:6px}#timePanel{padding:10px}}
+@media print{#actTabs,#period button,#timeSlider,#timePanel small:not(#monthNumbers small){display:none!important}#evolution,#view4{display:block!important}#evolution{break-before:page}.trend svg{height:151px}#period{margin:4px 0}#view4:after{content:attr(data-caption);display:block;margin:10px 0}#timePanel{padding:12px}.trend{margin-bottom:0}}
+</style>
+<header><div class="wrap"><div class="logo"><i></i>FinPlus</div><nav><button>Resumen</button><button>Comparar</button><button>Perfil</button><button>Actividad</button><button>Incumplimiento</button><button>Modelo</button></nav><button class="print" onclick="window.print()">Exportar PDF ↓</button></div></header>
+<main><div id="scope" class="line"><div class="line"><label>Edad <select id="ageFilter"><option value="0">Todas las edades</option><option value="1">Menos de 35 años</option><option value="2">35 a 49 años</option><option value="3">50 años o más</option></select></label><label>Vivienda <select id="homeFilter"><option value="0">Todas las viviendas</option><option value="1">Propietario</option><option value="2">No propietario</option></select></label></div><div class="line"><b id="sample" aria-live="polite"></b><button id="clear">Restablecer</button></div></div>
+<section><div class="line intro"><div><div class="over">01 &nbsp; / &nbsp; RESUMEN EJECUTIVO</div><h1>Cartera de clientes</h1></div><div class="switch" id="filter"></div></div>
+<div class="grid four" id="kpis" aria-live="polite"></div><div class="line tools"><small>Elige un indicador arriba o pulsa un producto en el gráfico.</small><button id="go">Comparar productos →</button></div><div class="grid" id="plots"></div>
+<aside><b>Clave para el comité</b><span id="insight"></span></aside>
+<details><summary>Definiciones y límites de los datos</summary><p>Cada CLIENT_ID válido cuenta una sola vez. Las tasas de incumplimiento y digitalización usan los códigos 1 sobre el total de códigos 0 y 1 de cada variable. La cobertura cuenta a quienes tienen al menos un registro de comportamiento. El peso de cada producto se calcula sobre ambos productos.</p><p>Las columnas comparan productos. En las tasas, la línea discontinua indica el valor global. Los códigos desconocidos se excluyen de la base de cada tasa. El filtro destaca el elegido y actualiza las tarjetas y la cuadrícula. Cada cuadrado representa aproximadamente un punto porcentual. Los porcentajes escritos usan los recuentos sin redondear.</p><p>Las diferencias son descriptivas. No permiten atribuir causalidad ni anticipar el comportamiento futuro.</p></details>
+<footer><span class="criteria"></span> &nbsp; · &nbsp; Stratadata &nbsp; · &nbsp; Fuente &nbsp; / &nbsp; @@SOURCE@@</footer></section>
+<section hidden><div class="line intro"><div><div class="over">02 &nbsp; / &nbsp; PRODUCTOS</div><h1>Comparar segmentos</h1></div><div class="switch" id="units"><button>Porcentajes</button><button>Recuentos</button></div></div>
+<div class="line toolbar"><div class="line"><label>Analizar <select id="left"></select></label><button id="swap" aria-label="Intercambiar segmentos" title="Intercambiar segmentos">⇄</button><label>Frente a <select id="right"></select></label></div><button id="csv">Descargar CSV ↓</button></div>
+<div id="metrics" class="grid four"></div><div class="grid detail"><article id="bars"></article><article id="readout" aria-live="polite"></article></div>
+<aside><b>Cómo leer la diferencia</b><span id="gap"></span></aside>
+<details><summary>Ver los recuentos y las bases de cálculo</summary><div class="scroll"><table><thead><tr><th>Segmento</th><th>Clientes</th><th>Incumplimiento</th><th>Con historial</th><th>Digitales</th></tr></thead><tbody id="body"></tbody></table></div></details><footer><span class="criteria"></span> &nbsp; · &nbsp; Stratadata &nbsp; · &nbsp; @@SOURCE@@</footer></section>
+<section hidden><div class="line intro"><div><div class="over">03 &nbsp; / &nbsp; PERFIL</div><h1>Perfil de clientes</h1></div><div class="switch segment" id="seg3"><button>Ambos productos</button><button>Producto 1</button><button>Producto 2</button></div></div><div class="switch" id="subview"><button>Edad e ingresos</button><button>Productos y solicitudes</button></div><div id="view3"></div><div id="loanContent" hidden></div>
+<footer><span class="criteria"></span> &nbsp; · &nbsp; Stratadata &nbsp; · &nbsp; @@SOURCE@@ &nbsp; · &nbsp; Producto compartido entre Resumen, Perfil, Actividad e Incumplimiento. Las fechas solo afectan a Evolución mensual.</footer></section><section hidden><div class="line intro"><div><div class="over">04 &nbsp; / &nbsp; ACTIVIDAD</div><h1>Uso de las tarjetas</h1></div><div class="switch segment" id="seg4"><button>Ambos productos</button><button>Producto 1</button><button>Producto 2</button></div></div><div class="switch" id="actTabs"><button>Resumen de actividad</button><button>Evolución mensual</button></div><div id="view4"></div>
+<div id="evolution" hidden><div class="line" id="period"><h2>Evolución mensual</h2><div class="line"><label>Desde <select id="startMonth"></select></label><label>Hasta <select id="endMonth"></select></label><button id="yearRange">Últimos 12 meses</button><button id="fullRange">Todo</button></div></div>
+<article id="timePanel"><div class="line"><strong id="cursorMonth"></strong><small>Desliza el marcador o mueve el cursor sobre un gráfico para consultar un mes.</small></div>
+<input type="range" id="timeSlider" aria-label="Mes consultado"><div id="monthNumbers"></div>
+<h2>Saldo medio por cliente (€)</h2><div id="balanceChart" class="trend"></div>
+<h2>Pagos y disposiciones por cliente (€)</h2><div id="flowsChart" class="trend"></div>
+<h2>Clientes observados</h2><div id="clientsChart" class="trend"></div></article>
+<aside><b>Lectura del periodo</b><span id="timeAdvice"></span></aside><p class="subline" id="timeCaption"></p></div>
+<footer><span class="criteria"></span> &nbsp; · &nbsp; Stratadata &nbsp; · &nbsp; @@SOURCE@@ &nbsp; · &nbsp; Producto compartido entre Resumen, Perfil, Actividad e Incumplimiento. Las fechas solo afectan a Evolución mensual.</footer></section><section hidden><div class="line intro"><div><div class="over">05 &nbsp; / &nbsp; INCUMPLIMIENTO</div><h1>Incumplimiento por importe</h1></div><div class="switch segment" id="seg5"><button>Ambos productos</button><button>Producto 1</button><button>Producto 2</button></div></div><div id="view5"></div>
+<footer><span class="criteria"></span> &nbsp; · &nbsp; Stratadata &nbsp; · &nbsp; @@SOURCE@@ &nbsp; · &nbsp; Producto compartido entre Resumen, Perfil, Actividad e Incumplimiento. Las fechas solo afectan a Evolución mensual.</footer></section><section hidden><div class="line intro"><div><div class="over">06 &nbsp; / &nbsp; MACHINE LEARNING</div><h1>¿Qué detecta el modelo?</h1></div><div class="hint" id="mlbase"></div></div>
+<div id="phase" class="switch"><button>Prueba</button><button>Validación</button></div><div class="grid" id="ml"></div><aside><b>Recomendación</b><span id="mlNote"></span></aside>
+<article class="block" style="margin-top:18px"><h2>Alcance de la prueba</h2><p class="hint" id="mlMethod"></p></article><footer id="mlSource"></footer></section></main><div id="tip" role="tooltip" hidden></div>
+<script>
+let data=@@DATA@@, el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('es-ES',{useGrouping:'always'}),dec=x=>x.toFixed(2).replace('.',','),pct=(a,b)=>b?dec(100*a/b)+' %':'Sin datos';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const palette=['#3854eb','#00a58d','#9451d4','#ff904f'],color=i=>palette[i%4],title=r=>esc(r.p.replace(/^PRODUCT (\d+)$/,'Producto $1'));
+let total=Object.fromEntries(['n','bad','valid','hist','dig','known'].map(k=>[k,data.reduce((a,r)=>a+r[k],0)]));
+const intro=(a,b,g,f)=>'<article class="plot"><h2>'+a+'</h2><div class="hint">'+b+'</div><div class="graph">'+g+'</div><div class="chartfoot">'+f+'</div></article>';
+const key=(name,col,val)=>'<div class="foot"><span><i class="dot" style="background:'+col+'"></i>'+name+'</span><b>'+val+'</b></div>';
+const svg=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+s+'</svg>';
+const txt=(x,y,s,size=13,weight=400,anchor='middle',fill='#475975')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" font-weight="'+weight+'" fill="'+fill+'">'+s+'</text>';
+function ring(parts,big,sub){
+ let offset=0,body='';
+ for(const [share,c] of parts){
+ body+='<circle cx="128" cy="111" r="87" fill="none" stroke="'+c+'" stroke-width="31" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 128 111)"/>';offset+=share;
+ }return svg(256,222,body+txt(128,111,big,27,700,'middle','#12274b')+txt(128,133,sub,14));
+}
+function tiles(value,c){return '<div class="waffle" aria-hidden="true">'+Array.from({length:100},(_,i)=>'<i style="background:'+(i<Math.round(value)?c:'#e6ebf3')+'"></i>').join('')+'</div>'}
+function columns(items,top,axis,ref=null){
+ let s='',w=292/items.length;
+ for(let i=0;i<=4;i++){let y=193-i*40;s+='<path d="M43 '+y+'H335" stroke="#dce3f0" stroke-dasharray="4 3"/>'+txt(35,y+4,axis(top*i/4),12,400,'end')}
+ items.forEach(([name,val,label,c],i)=>{let x=43+w*(i+.5),h=160*val/top,b=Math.min(w*.55,76);s+='<rect x="'+(x-b/2)+'" y="'+(193-h)+'" width="'+b+'" height="'+h+'" rx="6" fill="'+c+'"/>'+txt(x,(ref!==null&&ref>val&&160*(ref-val)/top<27?Math.max(15,182-160*ref/top):182-h),label,16,700,'middle','#15294a')+txt(x,216,name,14,600)});
+ if(ref!==null){const y=193-160*ref/top;s+='<path pointer-events="none" d="M43 '+y+'H335" stroke="#fff" stroke-width="3"/><path pointer-events="none" d="M43 '+y+'H335" stroke="#162b52" stroke-width="2" stroke-dasharray="6 4"/>'}
+ return svg(345,226,s);
+}
+const paths=['M2 20v-2a6 6 0 0 1 12 0v2 M8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M16 3q7 4 0 8 M17 13q5 1 5 7','M12 3 2 21H22Z M12 9v5 M12 17v1','M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2','M6 2h12v20H6Z M10 18h4'];
+function card(i,name,v,sub){return '<article class="kpi"><div class="key"><span class="ico" style="--ink:'+['#3956de','#c9562c','#008572','#8741bf'][i]+';--bg:'+['#e9eeff','#ffede7','#dbf7ef','#f2e8ff'][i]+'">'+svg(24,24,'<path d="'+paths[i]+'" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/>').replace('<svg','<svg style="width:21px"')+'</span>'+name+'</div><div class="num">'+v+'</div><small>'+sub+'</small></article>'}
+const fraction=(a,b)=>fmt(a)+' de '+fmt(b);
+let selected=-1,metric=1;
+function draw(index){
+ selected=index;extra();
+ const s=data[index]||total,ink=i=>index<0||index===i?color(i):'#cbd4e4';
+ [...el('filter').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index+1));
+ el('kpis').innerHTML=card(0,'Clientes',fmt(s.n),index<0?'Ambos productos':pct(s.n,total.n)+' del grupo filtrado')+card(1,'Incumplimiento',pct(s.bad,s.valid),fraction(s.bad,s.valid))+card(2,'Con historial',pct(s.hist,s.n),fraction(s.hist,s.n))+card(3,'Clientes digitales',pct(s.dig,s.known),fraction(s.dig,s.known));
+ const m=measures[metric],rate=r=>value(r,metric,false),base=rate(total);
+ const top=metric===0?100:Math.max(4,Math.ceil(Math.max(...data.map(r=>rate(r)||0))/4)*4);
+ el('kpis').querySelectorAll('article').forEach((a,i)=>{
+  const b=document.createElement('button');b.className='kpi';b.innerHTML=a.innerHTML;b.setAttribute('aria-pressed',i===metric);
+  b.onclick=()=>{metric=i;draw(index);if(innerWidth<680)el('plots').children[1].scrollIntoView({block:'center'})};a.replaceWith(b);
+ });
+ const group=index<0?'Cartera':title(s);
+ el('plots').innerHTML=intro('Distribución de clientes','Peso sobre el total del grupo filtrado',ring(data.map((r,i)=>[100*r.n/total.n,ink(i)]),index<0?fmt(total.n):pct(s.n,total.n),index<0?'clientes':title(s)),data.map((r,i)=>key(title(r),ink(i),pct(r.n,total.n))).join(''))+
+ intro(m.name,metric===0?'Porcentaje del total de clientes':base===null?'Sin base válida':'<span class="underline"></span>Grupo · '+display(base,false),columns(data.map((r,i)=>[title(r),rate(r)||0,display(rate(r),false),ink(i)]),top,v=>v+'%',metric===0?null:base),data.map((r,i)=>key(title(r),ink(i),fraction(r[m.k],den(r,metric)))).join(''))+
+ intro('Historial disponible','De cada 100 clientes · '+group,tiles(100*s.hist/s.n,'#8751cd'),key('Con historial','#8751cd',fmt(s.hist))+key('Sin historial','#e6ebf3',fmt(s.n-s.hist)));
+ const [donut,cols,waffle]=el('plots').children;
+ for(const [plot,tag,k] of [[donut,'circle',0],[cols,'rect',metric]]){
+  for(const nodeList of [plot.querySelectorAll(tag),plot.querySelectorAll('.foot')])nodeList.forEach((node,i)=>{
+   const r=data[i],label=plain(r)+' · '+measures[k].name+'\n'+fraction(r[measures[k].k],den(r,k))+'  ('+display(value(r,k,false),false)+')';
+   const diff=sub(value(r,k,false),value(total,k,false));
+   hit(node,label+(k&&diff!==null?'\n'+signed(diff,false)+' frente al grupo':'')+'\nPulsa para '+(index===i?'ver ambos productos':'seleccionar'),()=>draw(index===i?-1:i),node.tagName==='DIV');
+   if(node.tagName==='circle')node.style.pointerEvents='visiblePainted';
+  })
+ }
+ hit(waffle.querySelector('.waffle'),fmt(s.hist)+' con historial · '+pct(s.hist,s.n)+'\n'+fmt(s.n-s.hist)+' sin historial · '+pct(s.n-s.hist,s.n)+'\nPulsa para comparar coberturas',()=>openCompare(2),true);
+ waffle.querySelector('.waffle').removeAttribute('aria-hidden');
+ const f=index<0?0:index,other=(index<0||metric===0)&&data.length>1?(f===0?1:0):data.length;
+ const gap=sub(rate(groups[f]),rate(groups[other]));
+ el('insight').textContent=(gap===null?'Faltan códigos válidos.':gap===0?'Ambos segmentos coinciden. ':m.name+' · '+plain(groups[f])+' registra '+dec(Math.abs(gap))+' puntos porcentuales '+(gap>=0?'más':'menos')+' que '+plain(groups[other])+'. ')+recommendation(metric,groups[f],groups[other]);
+}
+
+['Ambos productos',...data.map(title)].forEach((name,i)=>{let b=document.createElement('button');b.innerHTML=name;b.onclick=()=>draw(i-1);el('filter').append(b)});
+const measures=[
+ {name:'Peso en la cartera',k:'n',note:'El tamaño del grupo influye en el número de casos. Compara también las tasas.'},
+ {name:'Incumplimiento',k:'bad',d:'valid',note:'Las tasas describen los casos registrados. El producto por sí solo no explica la diferencia.'},
+ {name:'Cobertura de historial',k:'hist',d:'n',note:'La ausencia de registros no implica inactividad.'},
+ {name:'Clientes digitales',k:'dig',d:'known',note:'La clasificación digital no mide la frecuencia de uso.'}];
+let groups=[...data,{...total,p:'Ambos productos'}],plain=r=>r.p.replace(/^PRODUCT (\d+)$/,'Producto $1');
+const den=(r,k)=>k===0?total.n:r[measures[k].d];
+function value(r,k,count){const n=r[measures[k].k],d=den(r,k);return count?n:d?100*n/d:null}
+const sub=(x,y)=>x===null||y===null?null:x-y;
+const display=(x,count)=>x===null?'Sin datos':count?fmt(x):dec(x)+' %';
+const signed=(x,count)=>x===null?'Sin datos':(x>0?'+':x<0?'−':'')+(count?fmt(Math.abs(x)):dec(Math.abs(x))+' pp');
+const tip=el('tip'),hide=()=>tip.hidden=true;
+function hit(node,label,action,accessible=false){
+ node.dataset.hit='';node.onclick=()=>{hide();action()};
+ const reveal=e=>{tip.textContent=label;tip.hidden=false;let r=node.getBoundingClientRect(),x=e.clientX||r.left,y=e.clientY||r.top;
+ tip.style.left=Math.max(6,Math.min(x+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(6,y+tip.offsetHeight+22>innerHeight?y-tip.offsetHeight-10:y+14)+'px'};
+ node.onpointermove=reveal;node.onpointerleave=hide;node.onblur=hide;
+ if(accessible){node.tabIndex=0;node.setAttribute('role','button');node.setAttribute('aria-label',label);node.onfocus=reveal;node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();node.click()}}}
+}
+window.addEventListener('scroll',hide,true);document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+const left=el('left'),right=el('right');
+let focusMetric=2,counts=false;
+for(const t of [left,right])groups.forEach((g,i)=>t.add(new Option(plain(g),i)));
+right.selectedIndex=1;
+function choose(a,b){left.selectedIndex=a;right.selectedIndex=b;compare()}
+for(const t of [left,right])t.onchange=()=>{const other=t===left?right:left;if(other.value===t.value)other.selectedIndex=(t.selectedIndex+1)%groups.length;compare()};
+el('swap').onclick=()=>choose(right.selectedIndex,left.selectedIndex);
+function openCompare(k){
+ focusMetric=k;counts=false;let i=selected<0?0:selected;
+ choose(i,selected<0?1:data.length);show(1);window.scrollTo(0,0)
+}
+el('go').onclick=()=>openCompare(metric);
+function buttons(id,current,fn){[...el(id).children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===current);b.onclick=()=>fn(i)})}
+function compare(){
+ const a=left.selectedIndex,b=right.selectedIndex,A=groups[a],B=groups[b];
+ const val=(r,k)=>value(r,k,counts),diff=k=>sub(val(A,k),val(B,k)),lead=r=>r.p==='Ambos productos'?'#647596':color(groups.indexOf(r));
+ buttons('units',+counts,i=>{counts=!!i;compare()});
+ el('metrics').innerHTML=measures.map((m,i)=>'<button class="kpi" aria-pressed="'+(focusMetric===i)+'"><b>'+(i===0&&counts?'Clientes':m.name)+'</b><div class="delta">'+signed(diff(i),counts)+'</div><small>'+display(val(A,i),counts)+' frente a '+display(val(B,i),counts)+'</small></button>').join('');
+ [...el('metrics').children].forEach((btn,i)=>btn.onclick=()=>{focusMetric=i;compare()});
+ const k=focusMetric,m=measures[k],d=diff(k),max=Math.max(1,...groups.map(g=>val(g,k)||0));
+ const scale=counts?max:Math.min(100,Math.ceil(max/5)*5);
+ el('bars').innerHTML='<h2>'+(k===0&&counts?'Clientes':m.name)+'</h2><p class="hint">Escala de 0 a '+display(scale,counts)+' · Pulsa una barra para abrir el resumen.</p>'+[a,b,...groups.map((_,i)=>i).filter(i=>i!==a&&i!==b)].map(i=>{
+ const r=groups[i],v=val(r,k);
+ return '<button class="rank"><span class="line"><span>'+title(r)+(i!==a&&i!==b?' · contexto':'')+'</span><b>'+display(v,counts)+'</b></span><div class="track"><div style="background:'+lead(r)+';width:'+100*(v||0)/scale+'%"></div></div></button>'
+ }).join('');
+ const order=[a,b,...groups.map((_,i)=>i).filter(i=>i!==a&&i!==b)];
+ el('bars').querySelectorAll('button').forEach((btn,j)=>{let i=order[j],r=groups[i];hit(btn,plain(r)+'\n'+fraction(r[m.k],den(r,k))+' · '+display(value(r,k,false),false)+'\nAbrir en Resumen',()=>{metric=k;draw(i===data.length?-1:i);show(0);window.scrollTo(0,0)})});
+ const gap=d===0?'Ambos segmentos coinciden en este indicador.':d===null?'No hay base válida para esta comparación.':title(A)+' registra <b>'+(counts?fmt(Math.abs(d))+[' clientes',' incumplimientos',' clientes con historial',' clientes digitales'][k]:dec(Math.abs(d))+' puntos porcentuales')+' '+(d>=0?'más':'menos')+'</b> que '+title(B)+'.';
+ el('readout').innerHTML='<div class="over">LECTURA DE LA DIFERENCIA</div><div class="large">'+title(A)+' frente a '+title(B)+'</div><p>'+gap+'</p><p><small>'+(counts?'Compara los porcentajes antes de interpretar el volumen. ':'' )+recommendation(k,A,B)+'</small></p><button>Ver '+(counts?'porcentajes':'recuentos')+' →</button>';
+ el('readout').querySelector('button').onclick=()=>{counts=!counts;compare()};
+ el('gap').textContent=(counts?'Se resta el recuento de referencia al del primer segmento. Los grupos tienen tamaños distintos.':'Los puntos porcentuales (pp) se calculan restando las tasas antes de redondearlas.')+([a,b].includes(data.length)?' El grupo incluye al producto seleccionado.':'');
+}
+el('csv').onclick=()=>{
+ const A=groups[left.selectedIndex],B=groups[right.selectedIndex],safe=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+ const lines=[['Selección',filterLabel(),'','',''],['Indicador',plain(A),plain(B),'Diferencia', 'Unidad'],...measures.flatMap((m,i)=>[true,false].map(c=>{const x=value(A,i,c),y=value(B,i,c);return [i===0&&c?'Clientes':m.name,...[x,y,sub(x,y)].map(z=>z===null?'Sin datos':c?String(z):dec(z)),c?'Clientes':'Porcentajes y diferencia en pp']}))];
+ const href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(row=>row.map((v,i)=>i===0||row===lines[0]||row===lines[1]?safe(v):v).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));let link=document.createElement('a');link.href=href;link.download='FinPlus_comparacion.csv';link.click();setTimeout(()=>URL.revokeObjectURL(href),1000)
+};
+function refreshTable(){el('body').innerHTML=[...data,{...total,p:'Total'}].map(r=>'<tr>'+[title(r),fmt(r.n),fraction(r.bad,r.valid),fraction(r.hist,r.n),fraction(r.dig,r.known)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+}
+const tabs=document.querySelectorAll('nav button');function show(i){el('scope').hidden=i===5;hide();document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));const report=@@ML@@;
+const ml=el('ml'),advice=el('mlNote'),four=x=>x.toFixed(4).replace('.',',');
+function phase(i){
+ buttons('phase',i,phase);
+ const win=report.seleccionado,base=report.referencia,model=report.prueba[win],ref=report.prueba[base];
+ const names=i?Object.keys(report.validacion):[...new Set([base,win])];
+ const vals=names.map(n=>i?report.validacion[n]:report.prueba[n].ap);
+ const peak=Math.max(.04,Math.ceil(Math.max(...vals)*25)/25);
+ const short=n=>n===base?'Referencia':n==='Regresión logística'?'Logística':n==='Gradient boosting'?'Boosting':esc(n).slice(0,12);
+ const alerts=model.tp+model.fp,positives=model.tp+model.fn;
+ el('mlbase').textContent=i?'Validación global · '+fmt(report.n_val)+' clientes':'Prueba global · '+fmt(report.n_test)+' clientes · Umbral '+four(model.umbral);
+ el('mlMethod').textContent='Modelo seleccionado en validación por AP: '+win+'. F1 en prueba: '+four(model.f1)+'. Los filtros de cartera y fechas no afectan a la evaluación global. La partición aleatoria no permite estimar el rendimiento futuro.';
+ el('mlSource').textContent='Stratadata · 02_machine_learning.ipynb → metricas_ml.json · scikit-learn '+report.sklearn;
+ ml.classList.toggle('two',!!i);
+ const rank=intro('Precisión media (AP)',i?'Selección en validación':'Ordenación en prueba',columns(names.map((n,j)=>[short(n),vals[j],four(vals[j]),n===base?'#8296b2':n===win?color(0):'#8751cd']),peak,v=>dec(v)),esc(win)+' · '+four(i?report.validacion[win]:model.ap)+' de AP.');
+ const difference=model.ap-ref.ap;
+ const testNote=alerts?'De '+fmt(alerts)+' alertas, '+fmt(model.fp)+' son falsas. Conviene estimar el coste de revisarlas y el de omitir '+fmt(model.fn)+' casos antes de elegir un umbral operativo.':'Sin alertas en prueba. Revisar la regla del umbral antes de interpretar la precisión.';
+ let notes;
+ if(i){
+ const v=report.validacion[win];
+ ml.innerHTML=rank+intro('Validación y prueba',esc(win),columns([['Validación',v,four(v),color(0)],['Prueba',model.ap,four(model.ap),color(1)]],Math.max(peak,Math.ceil(model.ap*25)/25),x=>dec(x)),'Diferencia absoluta de AP · '+four(Math.abs(v-model.ap)));
+ notes=[win+' obtuvo la mayor AP en validación. Comprobar la estabilidad del resultado en periodos posteriores.','La diferencia entre particiones no mide la evolución temporal. Antes de usar el modelo, confirmar las fechas de captura y de resultado.'];
+ }else{
+ ml.innerHTML=rank+intro('Precisión de las alertas','Por cada 100 alertas emitidas',alerts?tiles(model.precision*100,'#d76133'):'Sin alertas',key('Aciertos','#d76133',pct(model.tp,alerts))+key('Falsas alertas','#dfe6f2',pct(model.fp,alerts)))+
+ intro('Casos detectados','Entre los incumplimientos registrados',positives?ring([[model.recall*100,color(1)],[100-model.recall*100,'#e6ebf3']],pct(model.tp,positives),'detectados'):'Sin positivos',key('Detectados',color(1),fmt(model.tp))+key('Omitidos','#e6ebf3',fmt(model.fn)));
+ notes=[win+' registra una AP '+four(Math.abs(difference))+(difference>0?' superior a':difference<0?' inferior a':' de diferencia con')+' la referencia. Validar fuera del periodo de entrenamiento.',testNote,'Se detectan '+fraction(model.tp,positives)+' incumplimientos. Evaluar el coste de los '+fmt(model.fn)+' casos omitidos junto con la carga de falsas alertas.'];
+ }
+ advice.textContent=i?notes[0]:testNote;
+ [...ml.children].forEach((box,k)=>{const choose=()=>{[...ml.children].forEach(c=>c.classList.toggle('picked',c===box));advice.textContent=notes[k]};hit(box,box.querySelector('h2').textContent+'\nPulsa para interpretar',choose,true)});
+}
+let profiles=@@PROFILES@@;
+const money=x=>x===null?'Sin datos':x.toLocaleString('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'});
+const fact=(name,v,base)=>'<article class="fact"><b>'+name+'</b><div class="large">'+v+'</div><small>'+base+'</small></article>';
+const strip=cards=>'<div class="grid four">'+cards+'</div>';
+const note=(title,text)=>'<aside><b>'+title+'</b><span>'+text+'</span></aside>';
+let riskBand=1;
+function distribution(field,heading,subtitle,tone){
+ const active=profiles[selected<0?2:selected],arr=active[field],base=field==='use'?active.h:active.n;
+ const largest=Math.max(1,...arr.map(r=>r.n));
+ return '<article><h2>'+heading+'</h2><p class="hint">'+subtitle+'</p>'+arr.map((r,j)=>
+ '<button class="item" data-field="'+field+'" data-band="'+j+'"><span>'+esc(r.label)+'</span><div class="track"><div style="width:'+100*r.n/largest+'%;background:'+ (r.label==='Sin dato'?'#99a5bc':tone)+'"></div></div><strong>'+pct(r.n,base)+'</strong></button>').join('')+'<div class="subline">Base · '+fmt(base)+' clientes. Pulsa una barra para comparar.</div></article>'
+}
+function inspect(field,j){
+ const a=profiles[selected<0?2:selected][field][j];
+ document.querySelectorAll('[data-field="'+field+'"]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.band===j));
+ const target=el(field==='use'?'useText':'profileText');
+ const label={age:'Edad en años',income:'Ingresos anuales en euros',use:'Uso medio del límite'}[field];
+ target.textContent=label+' · '+a.label+'  —  '+[0,1,2].map(i=>{
+ const r=profiles[i],b=r[field].find(x=>x.label===a.label),n=b?b.n:0,d=field==='use'?r.h:r.n;
+ return plain(groups[i])+' · '+fmt(n)+' de '+fmt(d)+' ('+pct(n,d)+')'}).join('   /   ');
+}
+function extra(){
+ const pos=selected<0?2:selected,g=groups[pos],r=profiles[pos];
+ for(let i=3;i<=5;i++) buttons('seg'+i,selected+1,j=>draw(j-1));
+ const med=(k,name,format=money)=>fact(name, r.stats[k][0]===null?'Sin datos':format(r.stats[k][0]),'Mediana · '+fmt(r.stats[k][1])+' clientes');
+ el('view3').innerHTML=strip(fact('Clientes',fmt(r.n),title(g))+med(0,'Edad',x=>dec(x)+' años')+med(1,'Ingreso anual')+med(2,'Importe contratado'))+
+ '<div class="grid two">'+distribution('age','Edad','Distribución por años cumplidos',color(0))+distribution('income','Ingresos anuales','Tramos en euros según el diccionario','#8153c1')+'</div>'+
+ note('Comparar un tramo','<span id="profileText"></span>')+'<p class="subline">Los tramos son descriptivos. Se usa la mediana para reducir la influencia de importes extremos. Cada gráfico escala sus barras al tramo más frecuente.</p>';
+ el('view4').innerHTML=strip(fact('Con historial',fmt(r.h),pct(r.h,r.n)+' del segmento')+med(3,'Saldo medio por cliente')+med(4,'Uso medio del límite',x=>dec(100*x)+' %')+med(7,'Registros por cliente',x=>fmt(x)))+
+ '<div class="grid two">'+distribution('use','Uso medio del límite','Saldo dividido por límite positivo en cada registro','#008676')+
+ '<article><h2>Pagos y disposiciones</h2><p class="hint">Mediana de los totales acumulados por cliente</p><div class="switch" id="cash" style="margin:18px 0;width:fit-content"><button>Pagos</button><button>Disposiciones</button></div><div id="amounts"></div><p class="subline">Los historiales tienen distinta duración. Estos importes no son mensuales y su diferencia no mide la deuda.</p></article></div>'+
+ note('Comparar un tramo','<span id="useText"></span>')+'<p class="subline">Se excluyen '+fmt(r.n-r.h)+' clientes sin historial. De quienes sí tienen registros, '+fmt(r.h-r.stats[4][1])+' carecen de utilización válida. La barra mayor corresponde al grupo más numeroso.</p>';
+ function cash(i){
+ buttons('cash',i,cash);const values=profiles.map(x=>x.stats[5+i]),max=Math.max(1,...values.map(v=>v[0]||0));
+ el('amounts').innerHTML=values.map(([v,n],j)=>'<button class="rank" aria-pressed="'+(j===pos)+'"><span class="line"><b>'+title(groups[j])+(j===pos?' ✓':'')+'</b><b>'+money(v)+'</b></span><div class="track"><div style="width:'+100*(v||0)/max+'%;background:'+(j===2?'#7486a3':color(j))+'"></div></div><small>'+fmt(n)+' clientes</small></button>').join('');
+ [...el('amounts').children].forEach((btn,j)=>btn.onclick=()=>{draw(j===2?-1:j);cash(i)});
+ }
+ cash(0);
+ document.querySelectorAll('[data-field]').forEach(btn=>{
+ const f=btn.dataset.field,j=+btn.dataset.band,b=r[f][j];
+ hit(btn,b.label+' · '+fmt(b.n)+' clientes\nPulsa para comparar los productos',()=>inspect(f,j))});
+ inspect('age',r.age.findIndex(a=>a.n===Math.max(...r.age.map(x=>x.n))));inspect('use',0);
+ el('view3').dataset.caption=filterLabel()+' · '+plain(g);loans();el('view4').dataset.caption=filterLabel()+' · '+plain(g);timeline();
+ showRisk();
+}
+function showRisk(){
+ const pos=selected<0?2:selected,g=groups[pos],r=profiles[pos],arr=r.amount;
+ if(!arr[riskBand])riskBand=0;
+ const ref=g.valid?100*g.bad/g.valid:null;
+ const rates=arr.map(a=>a.valid?100*a.bad/a.valid:null);
+ const top=Math.max(2,Math.ceil(Math.max(ref||0,...rates.map(x=>x||0))/2)*2),b=arr[riskBand];
+ const gap=sub(rates[riskBand],ref);
+ el('view5').innerHTML=strip(fact('Clientes',fmt(g.n),title(g))+fact('Etiquetas válidas',fmt(g.valid),fmt(g.n-g.valid)+' excluidas')+fact('Incumplimientos',fmt(g.bad),'Etiqueta contractual 1')+fact('Tasa observada',pct(g.bad,g.valid),'Referencia del segmento'))+
+ '<div class="grid detail"><article><h2>Tasa por importe contratado</h2><div class="hint">Importes en euros · Escala de 0 a '+top+' % · <span class="underline"></span>Referencia</div>'+
+ arr.map((item,j)=>'<button class="point" style="width:100%" aria-pressed="'+(j===riskBand)+'"><div class="line"><b>'+esc(item.label)+'</b><small>'+fraction(item.bad,item.valid)+'</small><b>'+pct(item.bad,item.valid)+'</b></div><div class="refline">'+(ref===null?'':'<span style="left:'+100*ref/top+'%"></span>')+(rates[j]===null?'':'<i style="left:'+100*rates[j]/top+'%"></i>')+'</div></button>').join('')+
+ '</article><article class="facts"><div class="over">TRAMO SELECCIONADO</div><h2>'+esc(b.label)+(b.label==='Sin dato'?'':' €')+'</h2><p class="large">'+pct(b.bad,b.valid)+'</p><p>'+fraction(b.bad,b.valid)+' clientes con etiqueta válida registran un incumplimiento.</p><p>'+signed(gap,false)+' frente a la tasa del segmento.</p><small>Pulsa otro tramo para consultar la diferencia. En grupos pequeños, pocos casos pueden cambiar mucho el porcentaje.</small><br><button id="riskCompare">Comparar productos →</button></article></div>'+
+ note('Recomendación',!b.valid?'No hay etiquetas válidas en este tramo. Amplía la selección.':gap>0?'Este tramo supera la tasa del segmento. Comprueba su composición por producto antes de atribuir la diferencia al importe.':'Comprueba el tamaño del tramo y la estabilidad de la tasa antes de extrapolarla. No se estima el riesgo futuro.');
+ el('riskCompare').onclick=()=>openCompare(1);
+ el('view5').querySelectorAll('.point').forEach((btn,i)=>btn.onclick=()=>{riskBand=i;showRisk()})
+}
+
+const views={'0-0':[data,profiles],...@@SEGMENTS@@},ageFilter=el('ageFilter'),homeFilter=el('homeFilter');
+let profileMode=0;
+function filterLabel(){return [ageFilter.selectedOptions[0].text,homeFilter.selectedOptions[0].text].join(' · ')}
+function applyFilters(){
+ const view=views[ageFilter.value+'-'+homeFilter.value];
+ if(!view){ageFilter.value=homeFilter.value='0';applyFilters();alert('Combinación sin ambos productos. Se ha recuperado la cartera completa.');return}
+ [data,profiles]=view;
+ total=Object.fromEntries(['n','bad','valid','hist','dig','known'].map(k=>[k,data.reduce((a,r)=>a+r[k],0)]));
+ groups=[...data,{...total,p:'Ambos productos'}];
+ el('sample').textContent=fmt(total.n)+' clientes · '+pct(total.n,views['0-0'][1][2].n)+' del total';
+ document.querySelectorAll('.criteria').forEach(t=>t.textContent=filterLabel()+' · '+fmt(total.n)+' clientes');
+ refreshTable();draw(selected);compare()
+}
+ageFilter.onchange=homeFilter.onchange=applyFilters;
+el('clear').onclick=()=>{ageFilter.value=homeFilter.value='0';selected=-1;metric=1;left.selectedIndex=0;right.selectedIndex=1;counts=false;focusMetric=2;riskBand=1;first.selectedIndex=0;last.selectedIndex=pointer=dates.length-1;applyFilters()};
+function loans(){
+ const idx=selected<0?2:selected,l=profiles[idx].loans,sum=arr=>arr.reduce((a,b)=>a+b,0),apps=sum(l.states),n=sum(l.products);
+ const labels=['Autorizadas','Denegadas','Anuladas','Sin utilizar'],cats=['Ninguno','Uno','Dos','Tres o más'];
+ const tones=['#008571','#cf5838','#5969ce','#8a59ad'];
+ el('loanContent').innerHTML=strip(fact('Clientes con datos válidos',fmt(l.base),'Solicitudes anteriores')+fact('Solicitudes',fmt(apps),'Los cuatro estados suman el total')+
+ fact('Autorizadas',pct(l.states[0],apps),fmt(l.states[0])+' solicitudes')+fact('Con otros productos',pct(n-l.products[0],n),fraction(n-l.products[0],n)+' clientes'))+
+ '<div class="grid two"><article><h2>Otros productos contratados antes</h2><p class="hint">Porcentaje de clientes con recuento válido</p>'+
+ cats.map((c,i)=>'<button class="item" data-loan="products" data-id="'+i+'"><span>'+c+'</span><div class="track"><div style="width:'+100*l.products[i]/Math.max(...l.products,1)+'%;background:#3854eb"></div></div><strong>'+pct(l.products[i],n)+'</strong></button>').join('')+
+ '<small>Base de '+fmt(n)+' clientes. Se excluyen '+fmt(l.missingProducts)+' sin dato y '+fmt(l.invalidProducts)+' con recuento inválido.</small></article>'+
+ '<article><h2>Estado de las solicitudes anteriores</h2><p class="hint">Cada solicitud cuenta una vez. Pulsa una categoría para comparar.</p><div class="wheel"><div>'+
+ (apps?ring(l.states.map((x,i)=>[100*x/apps,tones[i]]),fmt(apps),'solicitudes'):'Sin solicitudes')+'</div><div>'+
+ labels.map((c,i)=>'<button class="line legend" data-loan="states" data-id="'+i+'"><span><i class="dot" style="background:'+tones[i]+'"></i>'+c+'</span><b>'+pct(l.states[i],apps)+'</b></button>').join('')+
+ '</div></div><small>Se excluyen '+fmt(l.missing)+' clientes con datos incompletos y '+fmt(l.mismatch)+' con recuentos incoherentes.</small></article></div>'+
+ note('Comparación','<span id="loanInfo"></span>')+'<p class="subline">Son solicitudes históricas. Un cliente puede tener varias. Los porcentajes por estado no estiman la probabilidad de aprobación futura.</p>';
+ function chooseLoan(key,j){
+ document.querySelectorAll('[data-loan]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.loan===key&&+b.dataset.id===j));
+ el('loanInfo').textContent=(key==='states'?labels:cats)[j]+'   —   '+profiles.map((p,i)=>{const a=p.loans[key];return plain(groups[i])+' · '+fraction(a[j],sum(a))+' ('+pct(a[j],sum(a))+')'}).join('   /   ')
+ }
+ document.querySelectorAll('[data-loan]').forEach(b=>{let k=b.dataset.loan,j=+b.dataset.id;hit(b,fmt(l[k][j])+(k==='states'?' solicitudes':' clientes')+' · Pulsa para comparar',()=>chooseLoan(k,j))});
+ document.querySelectorAll('.wheel circle').forEach((c,j)=>hit(c,labels[j]+' · '+fmt(l.states[j])+' solicitudes',()=>chooseLoan('states',j)));
+ chooseLoan('states',0);
+ function toggle(i){profileMode=i;buttons('subview',i,toggle);el('view3').hidden=!!i;el('loanContent').hidden=!i}
+ toggle(profileMode)
+}
+const series=@@MONTHS@@,dates=series.dates,first=el('startMonth'),last=el('endMonth');
+let pointer=dates.length-1,tabActivity=0;
+const monthLabel=i=>new Date(dates[i]+'-01T12:00:00').toLocaleDateString('es-ES',{month:'short',year:'numeric'});
+dates.forEach((v,i)=>[first,last].forEach(s=>s.add(new Option(monthLabel(i),i))));
+last.selectedIndex=dates.length-1;
+function changeRange(s){
+ if(first.selectedIndex>last.selectedIndex)(s===first?last:first).selectedIndex=s.selectedIndex;
+ pointer=last.selectedIndex;timeline()
+}
+first.onchange=()=>changeRange(first);last.onchange=()=>changeRange(last);
+function resetRange(n=dates.length){first.selectedIndex=Math.max(0,dates.length-n);last.selectedIndex=dates.length-1;changeRange(last)}
+el('fullRange').onclick=()=>resetRange();el('yearRange').onclick=()=>resetRange(12);
+function activity(i){
+ tabActivity=i;buttons('actTabs',i,activity);el('view4').hidden=!!i;el('evolution').hidden=!i;
+}
+function timeline(){
+ const pos=selected<0?2:selected,start=first.selectedIndex,end=last.selectedIndex;
+ const values=series.values[ageFilter.value+'-'+homeFilter.value][pos],windowData=values.slice(start,end+1);
+ const length=windowData.length;
+ const labels=['Clientes observados','Saldo medio','Pagos medios','Disposiciones medias'],inks=['#8650bd','#3553df','#00846e','#d46430'];
+ const num=(v,k)=>v===null?'Sin media':k===0?fmt(v):money(v);
+ const small=innerWidth<720,width=small?365:1000,edge=small?57:75,inner=width-edge-30;
+ const x=i=>edge+(length>1?i/(length-1):.5)*inner;
+ const stride=Math.max(1,Math.ceil((length-1)/(small?3:7)));
+ function chart(keys,id){
+ const h=small?182:159,top=13,max=Math.max(1,...windowData.flatMap(r=>keys.map(k=>r[k]||0)));
+ const step=10**Math.floor(Math.log10(max/4)),peak=4*Math.ceil(max/(4*step))*step;
+ const y=v=>top+(h-top)*(1-v/peak);let body='';
+ for(let j=0;j<=4;j++){let v=j*peak/4;body+='<path d="M'+edge+' '+y(v)+'h'+inner+'" stroke="#dae2ef" stroke-dasharray="4 4"/>'+txt(edge-7,y(v)+4,fmt(Math.round(v)),small?10:13,400,'end')}
+ for(let j=0;j<length;j++){
+ if(j===0||j===length-1||(j%stride===0&&length-j-1>=stride*.65))body+=txt(x(j),h+20,monthLabel(start+j),small?10:12);
+ if(!windowData[j][0])body+='<rect x="'+(x(j)-3)+'" y="'+top+'" width="6" height="'+(h-top)+'" fill="#e0e6f0"/>';
+ }
+ for(const k of keys){
+ let path='',on=false;
+ windowData.forEach((r,j)=>{if(!r[0]||r[k]===null){on=false;return}
+ path+=(on?' L':' M')+x(j)+' '+y(r[k]);on=true;
+ body+='<circle cx="'+x(j)+'" cy="'+y(r[k])+'" r="'+(length<20?3.8:1.55)+'" fill="'+inks[k]+'"/>'});
+ body+='<path d="'+path+'" stroke="'+inks[k]+'" fill="none" stroke-width="2.6" stroke-linejoin="round"/>';
+ }
+ body+='<line class="mark" y1="8" y2="'+h+'" stroke="#182e51" stroke-dasharray="4 3"/>';
+ const graph=el(id);graph.innerHTML=svg(width,h+28,body);
+ const canvas=graph.querySelector('svg');
+ function peek(e){const box=canvas.getBoundingClientRect();const j=Math.round(((e.clientX-box.left)*width/box.width-edge)*(length-1)/inner);pointer=start+Math.min(length-1,Math.max(j,0));paint()}
+ canvas.onpointermove=peek;canvas.onclick=peek;
+ }
+ function paint(){
+ const row=values[pointer];
+ el('cursorMonth').textContent=monthLabel(pointer);el('timeSlider').value=pointer;
+ document.querySelectorAll('.mark').forEach(line=>{line.setAttribute('x1',x(pointer-start));line.setAttribute('x2',x(pointer-start))});
+ el('monthNumbers').innerHTML=[1,2,3,0].map(k=>'<div><small><i class="dot" style="background:'+inks[k]+'"></i>'+labels[k]+'</small><b>'+(!row[0]?'Sin datos':num(row[k],k))+'</b></div>').join('');
+ }
+ chart([1],'balanceChart');chart([2,3],'flowsChart');chart([0],'clientsChart');
+ const slider=el('timeSlider');slider.min=start;slider.max=end;slider.oninput=()=>{pointer=+slider.value;paint()};paint();
+ const usable=windowData.map((r,j)=>r[1]===null?null:start+j).filter(i=>i!==null),a=usable[0],b=usable.at(-1),missing=windowData.filter(r=>!r[0]).length;
+ let advice='Amplía el intervalo para comparar dos meses con al menos diez clientes observados.';
+ if(usable.length>1){
+ const delta=values[b][1]-values[a][1],change=values[b][0]-values[a][0];
+ advice='Entre '+monthLabel(a)+' y '+monthLabel(b)+', el saldo medio '+(delta===0?'se mantiene':(delta>0?'sube ':'baja ')+money(Math.abs(delta)))+'. La base pasa de '+fmt(values[a][0])+' a '+fmt(values[b][0])+' clientes. '+(change!==0?'Compara a los mismos clientes en ambos meses antes de atribuir el cambio a su comportamiento.':'Verifica si se mantienen los mismos clientes en ambos meses.');
+ }
+ el('timeAdvice').textContent=advice;
+ el('timeCaption').textContent=plain(groups[pos])+' · '+monthLabel(start)+' – '+monthLabel(end)+' · '+missing+(missing===1?' mes sin registros':' meses sin registros')+'. Las medias suman los contratos de cada cliente por mes y se ocultan si hay menos de 10 clientes. Los huecos no representan ceros.';
+ activity(tabActivity)
+}
+window.addEventListener('resize',timeline);
+function recommendation(k,a,b){
+ const ra=value(a,k,false),rb=value(b,k,false);
+ if(ra===null||rb===null)return 'Revisa la cobertura antes de comparar los dos grupos.';
+ const higher=plain(ra>=rb?a:b),lower=plain(ra>=rb?b:a);
+ if(ra===rb)return 'Las tasas coinciden. Compara los recuentos y revisa las bases antes de priorizar un grupo.';
+ return ['Revisa el volumen de '+higher+' junto con sus tasas para evitar que su peso oculte diferencias entre segmentos.',
+ 'Contrasta la distribución de importes en '+higher+' antes de atribuir la diferencia al producto. Las tasas son históricas.',
+ 'Verifica qué registros se capturan en '+lower+' antes de interpretar su menor cobertura como inactividad.',
+ 'Revisa cómo se registra el uso digital en '+lower+' antes de proponer una campaña. El indicador no mide frecuencia.'][k]
+}
+
+applyFilters();phase(0);show(0);
+
+
+</script></html>
