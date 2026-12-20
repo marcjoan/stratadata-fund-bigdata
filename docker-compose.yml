@@ -1,0 +1,32 @@
+services:
+  finplus:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: finplus_spark
+    working_dir: /workspace
+    ports:
+      # Solo se publican en mi ordenador local.
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:4040:4040"
+    volumes:
+      - .:/workspace
+    environment:
+      PYTHONPATH: /workspace
+      PYSPARK_PYTHON: python3
+      PYSPARK_DRIVER_PYTHON: python3
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pyspark; print(pyspark.__version__)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    command:
+      - jupyter
+      - lab
+      - --ip=0.0.0.0
+      - --port=8888
+      - --no-browser
+      - --allow-root
+      - --ServerApp.token=
+      - --ServerApp.password=
